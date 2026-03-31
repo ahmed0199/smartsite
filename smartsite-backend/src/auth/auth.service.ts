@@ -1,0 +1,80 @@
+import { Injectable, UnauthorizedException, NotFoundException, BadRequestException } from '@nestjs/common';
+import { UsersService } from '../users/users.service';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+
+// Calcul de la distance euclidienne entre 2 descripteurs faciaux (128D)
+function euclideanDistance(a: number[], b: number[]): number {
+  return Math.sqrt(a.reduce((sum, val, i) => sum + Math.pow(val - b[i], 2), 0));
+}
+
+@Injectable()
+export class AuthService {
+
+  constructor(
+    private usersService: UsersService,
+    private jwtService: JwtService,
+  ) {}
+
+  // ── Login classique email + mot de passe ──────────────────────
+  async login(email: string, password: string) {
+    const user = await this.usersService['userModel'].findOne({ email });
+
+    if (!user)
+      throw new UnauthorizedException('Invalid credentials');
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch)
+      throw new UnauthorizedException('Invalid credentials');
+
+    return this.generateToken(user);
+  }
+
+  // ── Register ──────────────────────────────────────────────────
+  async register(userData: any) {
+    const hashedPassword = await bcrypt.hash(userData.password, 10);
+    const newUser = new this.usersService['userModel']({
+      ...userData,
+      password: hashedPassword,
+    });
+    return newUser.save();
+  }
+
+  // ── Face Login ────────────────────────────────────────────────
+  async faceLogin(email: string, incomingDescriptor: number[]) {
+    // 1. Trouver l'utilisateur par email
+    const user = await this.usersService.findByEmail(email);
+    if (!user)
+      throw new NotFoundException('Utilisateur non trouvé');
+
+    // 2. Vérifier qu'un descripteur facial est enregistré
+    if (!user.faceDescriptor || user.faceDescriptor.length === 0)
+      throw new BadRequestException('Aucun visage enregistré pour ce compte');
+
+    // 3. Comparer les descripteurs (distance euclidienne)
+    const distance = euclideanDistance(
+      Array.from(user.faceDescriptor),
+      incomingDescriptor,
+    );
+
+    // 4. Seuil 0.6 = standard face-api.js
+    if (distance > 0.6)
+      throw new UnauthorizedException('Visage non reconnu');
+
+    // 5. Générer le JWT
+    return this.generateToken(user);
+  }
+
+  // ── Méthode privée partagée : génère le JWT ───────────────────
+  private generateToken(user: any) {
+    const payload = {
+      sub:      user._id,
+      email:    user.email,
+      fullName: user.fullName,
+      roleId:   user.roleId,
+    };
+    return {
+      access_token: this.jwtService.sign(payload),
+    };
+  }
+}
