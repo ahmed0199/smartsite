@@ -288,23 +288,25 @@ const Login = () => {
   };
 
   // ── Face ID : reçoit le descripteur 128D ─────────────────────
-  const handleFaceSuccess = useCallback(async (descriptor) => {
-    setShowFaceID(false);
-    if (!email) { setError("Entrez votre email avant d'utiliser Face ID."); return; }
-    setFaceLoading(true);
-    try {
-      const res = await axios.post('http://localhost:5000/auth/face-login', { email, descriptor });
-      localStorage.setItem('token', res.data.access_token);
-      navigate('/dashboard');
-    } catch (err) {
-      const msg = err.response?.data?.message;
-      setError(
-        msg === 'Aucun visage enregistré pour ce compte'
-          ? 'Aucun visage enregistré. Allez dans vos paramètres pour enregistrer votre visage.'
-          : 'Visage non reconnu. Réessayez ou connectez-vous manuellement.',
-      );
-    } finally { setFaceLoading(false); }
-  }, [email, navigate]);
+const handleFaceSuccess = async (descriptor) => {
+  setShowFaceID(false);
+  setFaceLoading(true);
+
+  try {
+    const res = await axios.post(
+      'http://localhost:5000/auth/face-login-auto',
+      { descriptor }
+    );
+
+    localStorage.setItem('token', res.data.access_token);
+    navigate('/dashboard');
+
+  } catch (err) {
+    setError('Visage non reconnu.');
+  } finally {
+    setFaceLoading(false);
+  }
+};
 
   return (
     <div style={styles.container}>

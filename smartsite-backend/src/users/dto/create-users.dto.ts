@@ -9,19 +9,19 @@ import {
 export class CreateUserDto {
 
   @IsNotEmpty({ message: 'Le nom est obligatoire' })
-  fullName: string;
+  fullName!: string;
 
   @IsEmail({}, { message: 'Email invalide' })
-  email: string;
+  email!: string;
 
   @MinLength(6, { message: 'Mot de passe minimum 6 caractères' })
-  password: string;
+  password!: string;
 
   @Matches(/^[0-9]{8}$/, {
     message: 'Téléphone doit contenir 8 chiffres',
   })
-  phone: string;
+  phone!: string;
 
   @IsMongoId({ message: 'Role invalide' })
-  roleId: string;
+  roleId!: string;
 }

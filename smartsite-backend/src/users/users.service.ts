@@ -1,7 +1,8 @@
 import { Transporter } from './../../node_modules/@types/nodemailer/index.d';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { User, UserDocument } from './users.schema';
+import { User, } from './users.schema';
+import { UserDocument } from '../users/users.schema';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
@@ -166,7 +167,19 @@ async findByEmail(email: string) {
 }
 
 async saveFaceDescriptor(userId: string, descriptor: number[]): Promise<void> {
-  await this.userModel.findByIdAndUpdate(userId, { faceDescriptor: descriptor });
+  console.log('saveFaceDescriptor userId:', userId, 'descriptor length:', descriptor?.length);
+  const result = await this.userModel.findByIdAndUpdate(
+    userId,
+    { faceDescriptor: descriptor },
+    { new: true }
+  );
+  console.log('Updated user faceDescriptor length:', result?.faceDescriptor?.length);
+}
+
+async getAllUsersWithFace() {
+  return this.userModel.find({
+    faceDescriptor: { $exists: true, $ne: [] }
+  });
 }
 
 

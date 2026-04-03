@@ -1,8 +1,8 @@
-import { Controller, Post, Body, Get, Request } from '@nestjs/common';
+import { Controller, Post, Body, Get, Request, UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { UsersService } from 'src/users/users.service';
+import { UsersService } from '../users/users.service';
 
 @Controller('auth')
 export class AuthController {
@@ -23,22 +23,32 @@ getProfile(@Request() req) {
 }
 
 // Connexion par visage (publique)
-@Post('face-login')
-async faceLogin(
-  @Body('email') email: string,
-  @Body('descriptor') descriptor: number[],
-) {
-  return this.authService.faceLogin(email, descriptor);
+//@Post('face-login')
+//async faceLogin(
+  //@Body('email') email: string,
+  //@Body('descriptor') descriptor: number[],
+//) {
+//  return this.authService.faceLogin(email, descriptor);
+//}
+
+@Post('face-login-auto')
+async faceLoginAuto(@Body('descriptor') descriptor: number[]) {
+  return this.authService.faceLoginAuto(descriptor);
 }
 
-// Enregistrer son visage (protégée — user connecté)
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard) // 👈 AJOUTE ÇA
 @Post('face-register')
-async faceRegister(
-  @Request() req,
-  @Body('descriptor') descriptor: number[],
-) {
-  await this.usersService.saveFaceDescriptor(req.user.userId, descriptor);
+async faceRegister(@Request() req, @Body('descriptor') descriptor: number[]) {
+  console.log('req.user:', req.user);
+
+  if (!req.user) {
+    throw new UnauthorizedException('User not authenticated');
+  }
+
+  await this.usersService.saveFaceDescriptor(req.user.sub, descriptor);
+
   return { message: 'FACE_REGISTERED' };
 }
+
+
 }
