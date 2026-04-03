@@ -3,8 +3,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
 import { User, UserSchema } from './users.schema';
-import { Role, RoleSchema } from 'src/roles/roles.schema';
-import { AuthModule } from '../auth/auth.module'; // ✅ Import du AuthModule
+import { AuthModule } from '../auth/auth.module'; // 
+import { Role, RoleSchema } from '../roles/roles.schema';
 
 @Module({
   imports: [

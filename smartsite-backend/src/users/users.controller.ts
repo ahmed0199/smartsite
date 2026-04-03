@@ -1,9 +1,10 @@
 import { AuthService } from './../auth/auth.service';
 import { Controller, Get, Post, Body, Param, Put, Delete, NotFoundException } from '@nestjs/common';
-import { UsersService } from './users.service';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateUserDto } from './dto/create-users.dto';
+import { UsersService } from '../users/users.service';
+
 
 @Controller('users')
 export class UsersController {
@@ -52,12 +53,12 @@ findAllAuth() {
 async forgotPassword(@Body('email') email: string) {
   try {
     return await this.usersService.forgotPassword(email);
-  } catch (err) {
-    if (err.message === 'EMAIL_NOT_FOUND') {
-      throw new NotFoundException('Ce mail n\'est pas valide');
-    }
-    throw err;
+  }  catch (err: unknown) {
+  if (err instanceof Error && err.message === 'EMAIL_NOT_FOUND') {
+    throw new NotFoundException('Ce mail n\'est pas valide');
   }
+  throw err;
+}
 }
 @Post('reset-password')
 resetPassword(

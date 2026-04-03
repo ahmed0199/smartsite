@@ -1,37 +1,39 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
+
+
 export type UserDocument = User & Document;
 
 @Schema({ timestamps: true })
 export class User {
 
   @Prop({ required: true })
-  fullName: string;
+  fullName!: string;
 
   @Prop({ required: true, unique: true })
-  email: string;
+  email!: string;
 
   @Prop({ required: true })
-  password: string; 
+  password!: string;
 
   @Prop()
-  phone: string;
+  phone!: string;
 
   @Prop({ type: Types.ObjectId, ref: 'Role' })
-  roleId: Types.ObjectId;
+  roleId!: Types.ObjectId;
 
   @Prop({ default: 'active' })
-  status: string;
+  status!: string;
 
   @Prop({ type: String, default: null })
-resetToken: string | null;
+  resetToken!: string | null;
 
-@Prop({ type: Date, default: null })
-resetTokenExpiration: Date | null;
+  @Prop({ type: Date, default: null })
+  resetTokenExpiration!: Date | null;
 
-@Prop({ type: [Number], default: null })
-faceDescriptor: number[];
+  @Prop({ type: [Number], default: null })
+  faceDescriptor!: number[];
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

@@ -4,6 +4,7 @@ import Login from './components/Auth/Login'; // Vérifie ton nom de fichier
 import Dashboard from './components/Dasboard/Dashboard';
 import Register from './components/Auth/Register';
 import ResetPassword from './components/Auth/ResetPassword';
+import EditProfile from './components/Auth/EditProfile';
 
 const App = () => {
   const isAuthenticated = !!localStorage.getItem('token');
@@ -16,6 +17,7 @@ const App = () => {
         
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/profile" element={<EditProfile />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
         
         {/* Protection de la route Dashboard */}

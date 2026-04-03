@@ -7,10 +7,10 @@ export type RoleDocument = Role & Document;
 export class Role {
 
   @Prop({ required: true, unique: true })
-  name: string;
+  name!: string;
 
   @Prop({ type: [String], default: [] })
-  permissions: string[];
+  permissions!: string[];
 }
 
 export const RoleSchema = SchemaFactory.createForClass(Role);
